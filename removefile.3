@@ -1,4 +1,4 @@
-.\" Copyright (c) 2015 Apple Inc.
+.\" Copyright (c) 2015-23 Apple Inc.
 .\" All rights reserved.
 .\"
 .\" Redistribution and use in source and binary forms, with or without
@@ -24,7 +24,7 @@
 .\" (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
 .\" THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 .\"
-.Dd April 1, 2020
+.Dd August 4, 2023
 .Dt REMOVEFILE 3
 .Os
 .Sh NAME
@@ -82,7 +82,7 @@ instead of the current working directory.
 If the special value AT_FDCWD is passed in the
 .Va fd
 argument, the current working directory is used and the behavior is identical to a call to
-.Fn removefile.
+.Fn removefile .
 .Pp
 The
 .Fn removefile
@@ -136,6 +136,16 @@ Overwrite the file twice with random bytes, and then with 0xAA.
 Overwrite with a single pass of random data.
 .It Dv REMOVEFILE_SECURE_1_PASS_ZERO
 Overwrite with a single pass of zeroes.
+.It Dv REMOVEFILE_ALLOW_LONG_PATHS
+Allow paths traversed internally to exceed the PATH_MAX constant.
+This requires changing the working directory of the process that has called into
+.Fn removefile
+temporarily. (This does not remove the requirement that no component of the
+.Va path
+location exceeds NAME_MAX characters,
+nor does it allow the
+.Va path
+argument itself to exceed PATH_MAX.)
 .El
 .Pp
 The
@@ -181,6 +191,10 @@ to be called subsequent to file deletion.
 Get or set any parameters of type
 .Va void *
 that are needed for the status callback function.
+.It Dv REMOVEFILE_STATE_FTSENT
+Get any available file entry information of type
+.Va FTSENT *
+(setting is not allowed).
 .El
 .Pp
 The 
@@ -229,7 +243,12 @@ The
 .Va path
 location refers to a symbolic link.
 .It Bq Er ENAMETOOLONG
-The resource fork name of the file exceeds the maximum allowed length.
+A component of the
+.Va path
+location exceeds NAME_MAX characters, or the entire
+.Va path
+location
+exceeds PATH_MAX characters (and REMOVEFILE_ALLOW_LONG_PATHS is not passed).
 .It Bq Er ENOMEM
 A memory allocation failed.
 .It Bq Er ENOTEMPTY
@@ -241,6 +260,17 @@ deleted.
 The 
 .Va path
 location specifies an immutable file that cannot be deleted.
+.El
+.Pp
+.Fn removefileat
+will fail if:
+.Bl -tag -width Er
+.It Bq Er ENOTDIR
+The
+.Va path
+argument is not an absolute path and
+.Va fd
+is neither AT_FDCWD nor a file descriptor associated with a directory.
 .El
 .Pp
 .Fn removefile_cancel
@@ -271,6 +301,9 @@ that may add risk when run with privileges.
 .Pp
 .Fn removefile
 operates on symbolic links, rather than the target of the link.
+.Pp
+REMOVEFILE_ALLOW_LONG_PATHS
+may change the working directory of the process, making it not thread safe.
 .Sh EXAMPLE
 .Bd -literal -offset indent
 /* Initialize a state variable */
