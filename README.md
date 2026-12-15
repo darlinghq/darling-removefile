@@ -2,7 +2,7 @@
 
 ## Upstream URL
 
-https://github.com/apple-oss-distributions/removefile/tree/removefile-49.120.1
+https://github.com/apple-oss-distributions/removefile/tree/removefile-85.100.6
 
 ## Updating Source
 
