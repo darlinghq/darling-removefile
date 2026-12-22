@@ -159,6 +159,14 @@ canonicalize_path(const char *old_path, char *new_path, size_t max_len) {
 		goto out;
 	}
 
+#ifdef DARLING
+	// getattrlist() succeeds with an empty reference when it has no full path
+	if (buf->attr.attr_length == 0) {
+		error = ENOENT;
+		goto out;
+	}
+#endif
+
 	char *buf_end = (char *)buf + buf_len;
 	char *attr_end = (char *)buf + buf->length;
 	char *data = (char *)&buf->attr + buf->attr.attr_dataoffset;

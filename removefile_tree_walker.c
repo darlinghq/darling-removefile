@@ -43,7 +43,7 @@
 #include "removefile.h"
 #include "removefile_priv.h"
 
-#if __APPLE__ && !TARGET_OS_SIMULATOR
+#if __APPLE__ && !TARGET_OS_SIMULATOR && !defined(DARLING)
 #include <apfs/apfs_fsctl.h>
 #endif
 
@@ -85,7 +85,7 @@ __removefile_process_file(FTS* stream, FTSENT* current_file, removefile_state_t 
 				fts_set(stream, current_file, FTS_SKIP);
 				break;
 			}
-#if __APPLE__ && !TARGET_OS_SIMULATOR
+#if __APPLE__ && !TARGET_OS_SIMULATOR && !defined(DARLING)
 			else if (state->unlink_flags & REMOVEFILE_CLEAR_PURGEABLE) {
 				uint64_t cp_flags = APFS_CLEAR_PURGEABLE;
 				(void)fsctl(path, APFSIOC_MARK_PURGEABLE, &cp_flags, 0);
@@ -537,7 +537,7 @@ check_entry:
 					continue;
 				}
 			}
-#if __APPLE__ && !TARGET_OS_SIMULATOR
+#if __APPLE__ && !TARGET_OS_SIMULATOR && !defined(DARLING)
 			if (state->unlink_flags & REMOVEFILE_CLEAR_PURGEABLE) {
 				uint64_t cp_flags = APFS_CLEAR_PURGEABLE;
 				(void)fsctl(cur_path, APFSIOC_MARK_PURGEABLE, &cp_flags, 0);
